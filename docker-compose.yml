@@ -1,0 +1,52 @@
+version: '3.9'
+services:
+  cassandra-1:
+    image: cassandra:4.1
+    container_name: cassandra-1
+    ports:
+      - 9042:9042
+    environment:
+      - CASSANDRA_CLUSTER_NAME=Task Cluster
+      - CASSANDRA_SEEDS=cassandra-1
+      - CASSANDRA_DC=datacenter1
+    volumes:
+      - cassandra_data1:/var/lib/cassandra
+    networks:
+      - cassandra-net
+
+  cassandra-2:
+    image: cassandra:4.1
+    container_name: cassandra-2
+    environment:
+      - CASSANDRA_CLUSTER_NAME=Task Cluster
+      - CASSANDRA_SEEDS=cassandra-1
+      - CASSANDRA_DC=datacenter1
+    volumes:
+      - cassandra_data2:/var/lib/cassandra
+    depends_on:
+      - cassandra-1
+    networks:
+      - cassandra-net
+
+  cassandra-3:
+    image: cassandra:4.1
+    container_name: cassandra-3
+    environment:
+      - CASSANDRA_CLUSTER_NAME=Task Cluster
+      - CASSANDRA_SEEDS=cassandra-1
+      - CASSANDRA_DC=datacenter1
+    volumes:
+      - cassandra_data3:/var/lib/cassandra
+    depends_on:
+      - cassandra-1
+    networks:
+      - cassandra-net
+
+volumes:
+  cassandra_data1:
+  cassandra_data2:
+  cassandra_data3:
+
+networks:
+  cassandra-net:
+    driver: bridge
